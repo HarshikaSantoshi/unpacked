@@ -415,14 +415,19 @@ a{color:var(--accent)}
 <article id="doc"></article>
 </main>
 <script>
-marked.use({ tokenizer: { del(src) { const m = /^~~(?=\\S)([\\s\\S]*?\\S)~~/.exec(src); return m ? { type: "del", raw: m[0], text: m[1], tokens: this.lexer.inlineTokens(m[1]) } : false; } } });
+function escapeTildes(md){
+  // A single ~ (as in "~48%") is a literal tilde, never strikethrough. Code is left alone.
+  return String(md || "").split(/(\`\`\`[\\s\\S]*?\`\`\`|\`[^\`\\n]*\`)/g).map(function(part, i){
+    return i % 2 ? part : part.replace(/(^|[^~\\\\])~(?!~)/g, "$1\\\\~");
+  }).join("");
+}
 const docs = ${payload};
 mermaid.initialize({ startOnLoad: false, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "neutral", securityLevel: "strict", sequence: { useMaxWidth: false, width: 120, actorMargin: 28, boxMargin: 6, messageMargin: 28, diagramMarginX: 8, diagramMarginY: 8, messageFontSize: 14, actorFontSize: 14 }, flowchart: { useMaxWidth: true, htmlLabels: false } });
 ${MERMAID_RENDERER}
 async function show(tab){
   document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected", b.dataset.tab===tab));
   const el = document.getElementById("doc");
-  el.innerHTML = DOMPurify.sanitize(marked.parse(docs[tab] || "Not generated."));
+  el.innerHTML = DOMPurify.sanitize(marked.parse(escapeTildes(docs[tab] || "Not generated.")));
   await drawDiagrams(el);
 }
 document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>show(b.dataset.tab)));

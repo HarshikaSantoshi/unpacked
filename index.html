@@ -203,8 +203,12 @@
 <script>
 const $ = (id) => document.getElementById(id);
 const state = { owner: "", repo: "", branch: "", projectName: "", bundle: "", chat: "", guide: "", backtrace: "", history: [], asked: [], currentQ: "" };
-// Only ~~double tildes~~ strike text through, so "~48%" stays a tilde.
-marked.use({ tokenizer: { del(src) { const m = /^~~(?=\S)([\s\S]*?\S)~~/.exec(src); return m ? { type: "del", raw: m[0], text: m[1], tokens: this.lexer.inlineTokens(m[1]) } : false; } } });
+function escapeTildes(md){
+  // A single ~ (as in "~48%") is a literal tilde, never strikethrough. Code is left alone.
+  return String(md || "").split(/(```[\s\S]*?```|`[^`\n]*`)/g).map(function(part, i){
+    return i % 2 ? part : part.replace(/(^|[^~\\])~(?!~)/g, "$1\\~");
+  }).join("");
+}
 const dark = matchMedia("(prefers-color-scheme: dark)").matches;
 mermaid.initialize({ startOnLoad: false, theme: dark ? "dark" : "neutral", securityLevel: "strict", sequence: { useMaxWidth: false, width: 120, actorMargin: 28, boxMargin: 6, messageMargin: 28, diagramMarginX: 8, diagramMarginY: 8, messageFontSize: 14, actorFontSize: 14 }, flowchart: { useMaxWidth: true, htmlLabels: false } });
 function cleanMermaid(src){
@@ -288,7 +292,7 @@ async function post(url, body) {
 
 // Render Markdown, turn file:line references into GitHub links, draw Mermaid diagrams.
 async function render(el, md) {
-  el.innerHTML = DOMPurify.sanitize(marked.parse(md || ""));
+  el.innerHTML = DOMPurify.sanitize(marked.parse(escapeTildes(md || "")));
   if (state.owner) {
     el.querySelectorAll("code").forEach((c) => {
       if (c.closest("pre") || c.closest("a")) return;
@@ -441,7 +445,7 @@ function download(name, content, type) {
 $("dlGuide").addEventListener("click", () => download("GUIDE.md", state.guide, "text/markdown"));
 $("dlBack").addEventListener("click", () => download("BACKTRACE.md", state.backtrace, "text/markdown"));
 $("dlHtml").addEventListener("click", () => {
-  const drawSrc = [cleanMermaid, diagramName, saveBlob, addDiagramDownloads, drawDiagrams].map((f) => f.toString()).join("\n");
+  const drawSrc = [escapeTildes, cleanMermaid, diagramName, saveBlob, addDiagramDownloads, drawDiagrams].map((f) => f.toString()).join("\n");
   const payload = JSON.stringify({ guide: state.guide, backtrace: state.backtrace }).replace(/</g, "\\u003c");
   const page = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(state.projectName)}, unpacked</title>
@@ -457,8 +461,8 @@ nav button[aria-selected=true]{color:var(--ink);border-color:var(--accent)}h2{ma
 code{font:.88em "IBM Plex Mono",ui-monospace,Menlo,monospace;background:var(--code);padding:.1em .3em;border-radius:4px}pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}pre code{background:none}
 .mermaid{background:var(--code);padding:1rem;border-radius:8px;margin:1rem 0;overflow-x:auto;text-align:center}.mermaid svg{max-width:none}.diagram-tools{display:flex;gap:.4rem;justify-content:flex-end;margin:-.6rem 0 1rem}.diagram-tools button{font:500 .8rem system-ui;background:transparent;color:var(--muted);border:1px solid var(--rule);border-radius:6px;padding:.25rem .6rem;cursor:pointer}</style></head>
 <body><main><nav><button data-tab="guide" aria-selected="true">Guide</button><button data-tab="backtrace" aria-selected="false">Backtrace</button></nav><article id="doc"></article></main>
-<script>marked.use({ tokenizer: { del(src) { const m = /^~~(?=\\S)([\\s\\S]*?\\S)~~/.exec(src); return m ? { type: "del", raw: m[0], text: m[1], tokens: this.lexer.inlineTokens(m[1]) } : false; } } });const docs=${payload};mermaid.initialize({startOnLoad:false,theme:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"neutral",securityLevel:"strict",flowchart:{htmlLabels:false},sequence:{useMaxWidth:false,width:120,actorMargin:28,boxMargin:6,messageMargin:28,diagramMarginX:8,diagramMarginY:8,messageFontSize:14,actorFontSize:14}});${drawSrc}
-async function show(t){document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===t));const el=document.getElementById("doc");el.innerHTML=DOMPurify.sanitize(marked.parse(docs[t]||""));
+<script>const docs=${payload};mermaid.initialize({startOnLoad:false,theme:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"neutral",securityLevel:"strict",flowchart:{htmlLabels:false},sequence:{useMaxWidth:false,width:120,actorMargin:28,boxMargin:6,messageMargin:28,diagramMarginX:8,diagramMarginY:8,messageFontSize:14,actorFontSize:14}});${drawSrc}
+async function show(t){document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===t));const el=document.getElementById("doc");el.innerHTML=DOMPurify.sanitize(marked.parse(escapeTildes(docs[t]||"")));
 await drawDiagrams(el)}
 document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>show(b.dataset.tab)));show("guide");<\/script></body></html>`;
   download(`${state.projectName}-unpacked.html`, page, "text/html");
