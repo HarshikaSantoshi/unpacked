@@ -2,7 +2,7 @@
 
 **Understand the code AI wrote for you.**
 
-**Try it:** [unpacked.vercel.app](https://unpacked.vercel.app) for public repos, or `npx unpack-it` in your project folder.
+**Try it:** [unpacked-self.vercel.app](https://unpacked-self.vercel.app) for public repos, or `npx unpack-it` in your project folder.
 
 Built with [Claude](https://www.anthropic.com/claude).
 
@@ -25,7 +25,7 @@ Then go deeper: **ask** anything about the code, or let it **quiz** you the way 
 
 ## Website
 
-Paste a public GitHub repo at [unpacked.vercel.app](https://unpacked.vercel.app). The docs render with diagrams, and every `file:line` reference links to the exact line on GitHub. Download both as Markdown or as one page.
+Paste a public GitHub repo at [unpacked-self.vercel.app](https://unpacked-self.vercel.app). The docs render with diagrams, and every `file:line` reference links to the exact line on GitHub. Download both as Markdown or as one page.
 
 ## Terminal
 
