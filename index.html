@@ -8,7 +8,7 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📦</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
@@ -26,7 +26,7 @@
     --code: #F3EEE6;
     --ok: #2F7A4E;
     --warn: #A4471B;
-    --serif: "Instrument Serif", Georgia, serif;
+    --serif: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
     --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
     --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
   }
@@ -55,7 +55,7 @@
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
 
   /* Hero */
-  h1.hero { font: 400 clamp(2.6rem, 8vw, 4.4rem)/1 var(--serif); letter-spacing: -0.01em; margin: 0 0 1.1rem; }
+  h1.hero { font: 700 clamp(2.3rem, 7vw, 3.8rem)/1.05 var(--serif); letter-spacing: -0.025em; margin: 0 0 1.1rem; }
   .tape { position: relative; display: inline-block; padding: 0 .12em; font-style: italic; }
   .tape::before { content: ""; position: absolute; inset: 18% -4% 8% -4%; background: var(--kraft); opacity: .55;
                   transform: rotate(-1.6deg); z-index: -1; border-radius: 2px; }
@@ -86,7 +86,7 @@
   /* Result */
   #result { margin-top: 2.5rem; }
   .result-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; }
-  .result-head h2 { font: 400 1.9rem/1.2 var(--serif); margin: 0; }
+  .result-head h2 { font: 600 1.6rem/1.2 var(--serif); margin: 0; letter-spacing: -0.01em; }
   .meta { color: var(--muted); font-size: .9rem; }
   nav.tabs { display: flex; gap: .25rem; margin: 1.25rem 0 0; border-bottom: 1px solid var(--rule); overflow-x: auto; }
   nav.tabs button { background: none; color: var(--muted); border: 0; border-bottom: 2px solid transparent; border-radius: 0;
@@ -97,8 +97,8 @@
   .downloads button { padding: .5rem .85rem; font-size: .88rem; }
 
   /* Rendered docs */
-  .doc h1 { font: 400 2rem/1.15 var(--serif); margin: 0 0 1rem; }
-  .doc h2 { font: 400 1.6rem/1.2 var(--serif); margin: 2.4rem 0 .6rem; padding-top: 1.2rem; border-top: 1px solid var(--rule); }
+  .doc h1 { font: 600 1.9rem/1.2 var(--serif); margin: 0 0 1rem; letter-spacing: -0.01em; }
+  .doc h2 { font: 600 1.4rem/1.25 var(--serif); margin: 2.4rem 0 .6rem; padding-top: 1.2rem; border-top: 1px solid var(--rule); }
   .doc h3 { font-size: 1.05rem; margin: 1.6rem 0 .4rem; }
   .doc p, .doc li { max-width: 70ch; }
   .doc code { font: .86em var(--mono); background: var(--code); padding: .1em .35em; border-radius: 4px; }
@@ -120,7 +120,7 @@
   .msg.ai { background: var(--panel); border: 1px solid var(--rule); }
   .suggest { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: 1rem; }
   .suggest button { font-weight: 500; font-size: .85rem; padding: .4rem .7rem; }
-  .quizq { font: 400 1.4rem/1.35 var(--serif); margin: 0 0 1rem; }
+  .quizq { font: 600 1.2rem/1.4 var(--serif); margin: 0 0 1rem; }
 
   footer { margin-top: 4rem; padding-top: 1.25rem; border-top: 1px solid var(--rule); color: var(--muted); font-size: .9rem; }
   footer code { font: .85rem var(--mono); color: var(--ink); }
@@ -203,6 +203,8 @@
 <script>
 const $ = (id) => document.getElementById(id);
 const state = { owner: "", repo: "", branch: "", projectName: "", bundle: "", chat: "", guide: "", backtrace: "", history: [], asked: [], currentQ: "" };
+// Only ~~double tildes~~ strike text through, so "~48%" stays a tilde.
+marked.use({ tokenizer: { del(src) { const m = /^~~(?=\S)([\s\S]*?\S)~~/.exec(src); return m ? { type: "del", raw: m[0], text: m[1], tokens: this.lexer.inlineTokens(m[1]) } : false; } } });
 const dark = matchMedia("(prefers-color-scheme: dark)").matches;
 mermaid.initialize({ startOnLoad: false, theme: dark ? "dark" : "neutral", securityLevel: "strict", sequence: { useMaxWidth: false, width: 120, actorMargin: 28, boxMargin: 6, messageMargin: 28, diagramMarginX: 8, diagramMarginY: 8, messageFontSize: 14, actorFontSize: 14 }, flowchart: { useMaxWidth: true, htmlLabels: false } });
 function cleanMermaid(src){
@@ -443,18 +445,19 @@ $("dlHtml").addEventListener("click", () => {
   const payload = JSON.stringify({ guide: state.guide, backtrace: state.backtrace }).replace(/</g, "\\u003c");
   const page = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(state.projectName)}, unpacked</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"><\/script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"><\/script>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"><\/script>
 <style>:root{color-scheme:light;--bg:#FBFAF7;--ink:#1F1B16;--muted:#6B6257;--rule:#E4DDD2;--accent:#A8733F;--code:#F3EEE6}
 @media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#17140F;--ink:#EDE6DA;--muted:#A89D8E;--rule:#332C23;--accent:#D9A867;--code:#221D17}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,sans-serif}main{max-width:52rem;margin:0 auto;padding:2.5rem 1.25rem 4rem}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "IBM Plex Sans",system-ui,sans-serif}h1,h2{font-family:"IBM Plex Sans",system-ui,sans-serif;font-weight:600;letter-spacing:-0.01em}h1{font-size:1.9rem;line-height:1.2}h2{font-size:1.4rem}h3{font-family:"IBM Plex Sans",system-ui,sans-serif}nav button{font-family:"IBM Plex Sans",system-ui,sans-serif}main{max-width:52rem;margin:0 auto;padding:2.5rem 1.25rem 4rem}
 nav{display:flex;border-bottom:1px solid var(--rule);margin-bottom:2rem}nav button{font:600 1rem system-ui;background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);padding:.6rem .2rem;margin-right:1.2rem;cursor:pointer}
 nav button[aria-selected=true]{color:var(--ink);border-color:var(--accent)}h2{margin-top:2.2rem;padding-top:1rem;border-top:1px solid var(--rule)}
-code{font:.88em ui-monospace,Menlo,monospace;background:var(--code);padding:.1em .3em;border-radius:4px}pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}pre code{background:none}
+code{font:.88em "IBM Plex Mono",ui-monospace,Menlo,monospace;background:var(--code);padding:.1em .3em;border-radius:4px}pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}pre code{background:none}
 .mermaid{background:var(--code);padding:1rem;border-radius:8px;margin:1rem 0;overflow-x:auto;text-align:center}.mermaid svg{max-width:none}.diagram-tools{display:flex;gap:.4rem;justify-content:flex-end;margin:-.6rem 0 1rem}.diagram-tools button{font:500 .8rem system-ui;background:transparent;color:var(--muted);border:1px solid var(--rule);border-radius:6px;padding:.25rem .6rem;cursor:pointer}</style></head>
 <body><main><nav><button data-tab="guide" aria-selected="true">Guide</button><button data-tab="backtrace" aria-selected="false">Backtrace</button></nav><article id="doc"></article></main>
-<script>const docs=${payload};mermaid.initialize({startOnLoad:false,theme:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"neutral",securityLevel:"strict",flowchart:{htmlLabels:false},sequence:{useMaxWidth:false,width:120,actorMargin:28,boxMargin:6,messageMargin:28,diagramMarginX:8,diagramMarginY:8,messageFontSize:14,actorFontSize:14}});${drawSrc}
+<script>marked.use({ tokenizer: { del(src) { const m = /^~~(?=\\S)([\\s\\S]*?\\S)~~/.exec(src); return m ? { type: "del", raw: m[0], text: m[1], tokens: this.lexer.inlineTokens(m[1]) } : false; } } });const docs=${payload};mermaid.initialize({startOnLoad:false,theme:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"neutral",securityLevel:"strict",flowchart:{htmlLabels:false},sequence:{useMaxWidth:false,width:120,actorMargin:28,boxMargin:6,messageMargin:28,diagramMarginX:8,diagramMarginY:8,messageFontSize:14,actorFontSize:14}});${drawSrc}
 async function show(t){document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===t));const el=document.getElementById("doc");el.innerHTML=DOMPurify.sanitize(marked.parse(docs[t]||""));
 await drawDiagrams(el)}
 document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>show(b.dataset.tab)));show("guide");<\/script></body></html>`;

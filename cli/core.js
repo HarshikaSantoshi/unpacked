@@ -393,19 +393,20 @@ export function standaloneHtml({ projectName, guide, backtrace }) {
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escapeHtml(projectName)}, unpacked</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
 <style>
 :root{color-scheme:light;--bg:#FBFAF7;--ink:#1F1B16;--muted:#6B6257;--rule:#E4DDD2;--accent:#A8733F;--code:#F3EEE6}
 @media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#17140F;--ink:#EDE6DA;--muted:#A89D8E;--rule:#332C23;--accent:#D9A867;--code:#221D17}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif}h1,h2{font-family:"IBM Plex Sans",system-ui,sans-serif;font-weight:600;letter-spacing:-0.01em}h1{font-size:1.9rem;line-height:1.2}h2{font-size:1.4rem}h3{font-family:"IBM Plex Sans",system-ui,sans-serif}nav button{font-family:"IBM Plex Sans",system-ui,sans-serif}
 main{max-width:52rem;margin:0 auto;padding:2.5rem 1.25rem 4rem}
 nav{display:flex;gap:.5rem;margin:0 0 2rem;border-bottom:1px solid var(--rule)}
 nav button{font:600 1rem system-ui;background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);padding:.6rem .2rem;margin-right:1rem;cursor:pointer}
 nav button[aria-selected=true]{color:var(--ink);border-color:var(--accent)}
 h1{font-size:1.9rem;line-height:1.2}h2{margin-top:2.2rem;padding-top:1rem;border-top:1px solid var(--rule)}
-code{font:.88em ui-monospace,Menlo,monospace;background:var(--code);padding:.1em .3em;border-radius:4px}
+code{font:.88em "IBM Plex Mono",ui-monospace,Menlo,monospace;background:var(--code);padding:.1em .3em;border-radius:4px}
 pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}pre code{background:none;padding:0}
 .mermaid{background:var(--code);padding:1rem;border-radius:8px;margin:1rem 0;overflow-x:auto;text-align:center}.mermaid svg{max-width:none}.diagram-tools{display:flex;gap:.4rem;justify-content:flex-end;margin:-.6rem 0 1rem}.diagram-tools button{font:500 .8rem system-ui;background:transparent;color:var(--muted);border:1px solid var(--rule);border-radius:6px;padding:.25rem .6rem;cursor:pointer}
 a{color:var(--accent)}
@@ -414,6 +415,7 @@ a{color:var(--accent)}
 <article id="doc"></article>
 </main>
 <script>
+marked.use({ tokenizer: { del(src) { const m = /^~~(?=\\S)([\\s\\S]*?\\S)~~/.exec(src); return m ? { type: "del", raw: m[0], text: m[1], tokens: this.lexer.inlineTokens(m[1]) } : false; } } });
 const docs = ${payload};
 mermaid.initialize({ startOnLoad: false, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "neutral", securityLevel: "strict", sequence: { useMaxWidth: false, width: 120, actorMargin: 28, boxMargin: 6, messageMargin: 28, diagramMarginX: 8, diagramMarginY: 8, messageFontSize: 14, actorFontSize: 14 }, flowchart: { useMaxWidth: true, htmlLabels: false } });
 ${MERMAID_RENDERER}
