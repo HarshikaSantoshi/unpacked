@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// npx unpack-it          -> writes docs/unpacked/GUIDE.md, BACKTRACE.md and unpacked.html
-// npx unpack-it ask "…"  -> answers a question about your code
-// npx unpack-it quiz     -> quizzes you on your own code
+// npx unpacked-cli          -> writes docs/unpacked/GUIDE.md, BACKTRACE.md and unpacked.html
+// npx unpacked-cli ask "…"  -> answers a question about your code
+// npx unpacked-cli quiz     -> quizzes you on your own code
 //
 // Your code goes straight from your machine to Anthropic with your own key.
 // Nothing passes through anyone else's server.
@@ -33,12 +33,12 @@ const positional = args.filter((a, i) => !a.startsWith("--") && !(i > 0 && args[
 const command = ["ask", "quiz"].includes(positional[0]) ? positional[0] : "docs";
 
 if (flag("help") || flag("h")) {
-  console.log(`unpack-it: understand the code AI wrote for you
+  console.log(`unpacked-cli: understand the code AI wrote for you
 
 Usage:
-  npx unpack-it                 Write the Guide and Backtrace into docs/unpacked/
-  npx unpack-it ask "question"  Ask about your code
-  npx unpack-it quiz            Get quizzed on your code
+  npx unpacked-cli                 Write the Guide and Backtrace into docs/unpacked/
+  npx unpacked-cli ask "question"  Ask about your code
+  npx unpacked-cli quiz            Get quizzed on your code
 
 Options:
   --chat <file>   The chat you built it in, for the real "why": a pasted .txt,
@@ -124,7 +124,7 @@ function loadDocs() {
 
 // ---------- commands ----------
 async function docsCommand() {
-  console.log(bold(`\nunpack-it`) + dim(` reading ${root}\n`));
+  console.log(bold(`\nunpacked-cli`) + dim(` reading ${root}\n`));
   const bundle = readProject();
   const chat = readChat(bundle);
   const tokens = estimateTokens(bundle.text) + estimateTokens(chat);
@@ -156,7 +156,7 @@ async function docsCommand() {
   console.log(`  ${join(rel, "GUIDE.md")}`);
   console.log(`  ${join(rel, "BACKTRACE.md")}`);
   console.log(`  ${join(rel, "unpacked.html")}  ${dim("← open this in your browser")}`);
-  console.log(dim(`\nNext: npx unpack-it ask "why does it use …?"  or  npx unpack-it quiz\n`));
+  console.log(dim(`\nNext: npx unpacked-cli ask "why does it use …?"  or  npx unpacked-cli quiz\n`));
 }
 
 function contextForChat() {
@@ -165,7 +165,7 @@ function contextForChat() {
   const chatPath = join(outDir, ".chat.txt");
   const bundle = existsSync(bundlePath) ? readFileSync(bundlePath, "utf8") : readProject().text;
   const chat = typeof flag("chat") === "string" ? readChat({ text: bundle, included: [] }) : existsSync(chatPath) ? readFileSync(chatPath, "utf8") : "";
-  if (!guide) console.log(dim("Tip: run npx unpack-it first to write the docs; answers are better with them.\n"));
+  if (!guide) console.log(dim("Tip: run npx unpacked-cli first to write the docs; answers are better with them.\n"));
   return { bundle, guide, backtrace, chat, projectName };
 }
 

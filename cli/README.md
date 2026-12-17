@@ -1,9 +1,9 @@
-# unpack-it
+# unpacked-cli
 
 Understand the code AI wrote for you.
 
 ```bash
-npx unpack-it
+npx unpacked-cli
 ```
 
 Run it in your project folder. It reads your code and writes three files into `docs/unpacked/`:
@@ -17,9 +17,9 @@ Diagrams are Mermaid, so they also render on GitHub when you push.
 Then go deeper:
 
 ```bash
-npx unpack-it ask "why does it use Upstash?"
-npx unpack-it ask            # a back-and-forth
-npx unpack-it quiz           # it asks, you answer, it grades
+npx unpacked-cli ask "why does it use Upstash?"
+npx unpacked-cli ask            # a back-and-forth
+npx unpacked-cli quiz           # it asks, you answer, it grades
 ```
 
 **Know the real reasons:** pass the chat you built it in with `--chat chat.txt`, and decisions get labeled **From your chat** instead of **Inferred**.

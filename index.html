@@ -142,7 +142,7 @@
       <textarea id="chat" placeholder="Paste your conversation with the AI that wrote this code. Long chats that cover several projects are fine: only the parts about this repo are used."></textarea>
       <p class="hint">Or upload a file: a saved chat (.txt, .md) or Claude's data export (conversations.json, from Settings → Privacy → Export data). <input id="chatFile" type="file" accept=".txt,.md,.json" style="width:auto;border:0;padding:.3rem 0;background:none"></p>
     </details>
-    <p class="hint">Public repos only. Nothing is saved. Private code? Run <code>npx unpack-it</code> in your project folder with your own Anthropic key.</p>
+    <p class="hint">Public repos only. Nothing is saved. Private code? Run <code>npx unpacked-cli</code> in your project folder with your own Anthropic key.</p>
   </form>
 
   <div class="status" id="status" role="status" aria-live="polite"></div>
@@ -195,7 +195,7 @@
   </section>
 
   <footer>
-    Prefer your laptop? <code>npx unpack-it</code> writes both docs into your project and lets you ask and quiz in the terminal.
+    Prefer your laptop? <code>npx unpacked-cli</code> writes both docs into your project and lets you ask and quiz in the terminal.
     Open source under MIT. <a href="https://github.com/HarshikaSantoshi/unpacked">Code on GitHub</a>.
   </footer>
 </main>
@@ -320,7 +320,7 @@ $("form").addEventListener("submit", async (e) => {
   let rawChat = $("chat").value.trim();
   const file = $("chatFile").files[0];
   if (file) {
-    if (file.size > 4_000_000) { setStatus("That chat file is over 4 MB. Use npx unpack-it --chat with the file instead.", true); $("go").disabled = false; return; }
+    if (file.size > 4_000_000) { setStatus("That chat file is over 4 MB. Use npx unpacked-cli --chat with the file instead.", true); $("go").disabled = false; return; }
     rawChat = await file.text();
   }
   const progress = { read: "doing", guide: "", back: "" };

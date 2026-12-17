@@ -21,7 +21,7 @@ Why this project is built the way it is, in the order decisions were made. Writt
 ## Name
 
 - **Unpacked**, with the button "Unpack it." Considered Unbuild, Teardown, Rewind, Backtrace, Decoded, Blueprint and others. "Your code, unpacked" reads well and covers both understanding and reverse engineering.
-- **npm name `unpack-it`**, because `unpacked` is taken. It matches the button.
+- **npm name `unpacked-cli`.** `unpacked` was taken, and npm rejected `unpack-it` as too similar to an existing package called `unpackit`. `unpacked-cli` keeps the product name.
 
 ## AI provider and models
 
@@ -32,7 +32,7 @@ Why this project is built the way it is, in the order decisions were made. Writt
 
 ## Website and terminal
 
-- **Website for public repos, `npx unpack-it` for code on your laptop.** Explaining code means sending whole files, unlike Privacy from Code, which sent only matched lines. So the terminal version sends code **straight to Anthropic with the user's own key**: better for privacy, and strangers' usage never costs me anything.
+- **Website for public repos, `npx unpacked-cli` for code on your laptop.** Explaining code means sending whole files, unlike Privacy from Code, which sent only matched lines. So the terminal version sends code **straight to Anthropic with the user's own key**: better for privacy, and strangers' usage never costs me anything.
 - **Terminal writes `docs/unpacked/`** with GUIDE.md, BACKTRACE.md and an HTML page, plus `ask` and `quiz` commands. A `.gitignore` there keeps the working copy of the code and the chat out of git, since the chat may be private.
 - **`vercel.json` gives functions 300 seconds**, because writing both docs takes 1 to 3 minutes.
 

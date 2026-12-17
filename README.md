@@ -2,7 +2,7 @@
 
 **Understand the code AI wrote for you.**
 
-**Try it:** [unpacked-self.vercel.app](https://unpacked-self.vercel.app) for public repos, or `npx unpack-it` in your project folder.
+**Try it:** [unpacked-self.vercel.app](https://unpacked-self.vercel.app) for public repos, or `npx unpacked-cli` in your project folder.
 
 Built with [Claude](https://www.anthropic.com/claude).
 
@@ -17,7 +17,7 @@ Before coding agents, you knew your project inside out because you wrote every l
 People learn code differently, so Unpacked writes two docs from the same reading of your project:
 
 - **The Guide** is the map, top-down: what it is, a diagram of how the parts fit, file by file with the variables that matter, why every package, model and service was chosen (and the alternatives), what each run and deploy command actually does, the things that would surprise you, and the concepts the code relies on.
-- **The Backtrace** is reverse engineering, outside-in: it starts from things you can do in the app ("click Unpack it", "run npx unpack-it") and follows each one through the code step by step with a sequence diagram. Then it shows the order you'd have built it in from scratch, so it's obvious why each layer exists.
+- **The Backtrace** is reverse engineering, outside-in: it starts from things you can do in the app ("click Unpack it", "run npx unpacked-cli") and follows each one through the code step by step with a sequence diagram. Then it shows the order you'd have built it in from scratch, so it's obvious why each layer exists.
 
 Then go deeper: **ask** anything about the code, or let it **quiz** you the way a founder or interviewer would, grade your answer and point you to the section to reread.
 
@@ -33,11 +33,11 @@ For private code, or to keep the docs in your repo:
 
 ```bash
 export ANTHROPIC_API_KEY=sk-ant-...
-npx unpack-it                       # writes docs/unpacked/GUIDE.md, BACKTRACE.md, unpacked.html
-npx unpack-it --chat build-chat.txt # include the chat you built it in (or conversations.json)
-npx unpack-it ask "why Upstash?"    # one question
-npx unpack-it ask                   # a back-and-forth
-npx unpack-it quiz                  # it asks, you answer, it grades
+npx unpacked-cli                       # writes docs/unpacked/GUIDE.md, BACKTRACE.md, unpacked.html
+npx unpacked-cli --chat build-chat.txt # include the chat you built it in (or conversations.json)
+npx unpacked-cli ask "why Upstash?"    # one question
+npx unpacked-cli ask                   # a back-and-forth
+npx unpacked-cli quiz                  # it asks, you answer, it grades
 ```
 
 Your code goes straight from your machine to Anthropic with your own key. Diagrams are Mermaid, so they render on GitHub when you push the docs.

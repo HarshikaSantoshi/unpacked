@@ -1,9 +1,9 @@
 {
-  "name": "unpack-it",
+  "name": "unpacked-cli",
   "version": "0.1.0",
   "description": "Understand the code AI wrote for you. Writes a Guide and a Backtrace of your project, then answers questions and quizzes you.",
   "type": "module",
-  "bin": { "unpack-it": "bin.js" },
+  "bin": { "unpacked-cli": "bin.js" },
   "files": ["bin.js", "core.js", "README.md", "LICENSE"],
   "engines": { "node": ">=18" },
   "keywords": ["ai", "code explanation", "documentation", "vibe coding", "claude", "cli", "onboarding"],

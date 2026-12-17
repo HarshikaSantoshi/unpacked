@@ -1,4 +1,4 @@
-// The Unpacked engine, shared by the website's API and the `npx unpack-it` command.
+// The Unpacked engine, shared by the website's API and the `npx unpacked-cli` command.
 // Picks the files that matter, bundles them with line numbers, and asks Claude
 // to write the Guide (top-down) and the Backtrace (reverse engineering), then
 // answers questions and runs quizzes against the same code.

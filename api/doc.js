@@ -10,7 +10,7 @@ export default async function handler(req, res) {
     if (!bundle || typeof bundle !== "string") return send(res, 400, { error: "Missing code." });
     // Each unpack writes two docs, so 6 docs a day = 3 projects per person.
     if (rateLimited(req, "doc", { limit: 6, windowMs: DAY })) {
-      return send(res, 429, { error: "You've unpacked 3 projects today. Come back tomorrow, or run npx unpack-it with your own key for unlimited use." });
+      return send(res, 429, { error: "You've unpacked 3 projects today. Come back tomorrow, or run npx unpacked-cli with your own key for unlimited use." });
     }
     const markdown = await writeDoc(kind, {
       bundle: bundle.slice(0, MAX_BUNDLE_CHARS + 20_000),
