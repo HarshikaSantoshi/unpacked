@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Unpacked — understand the code AI wrote for you</title>
+<meta name="description" content="Paste a GitHub repo and get a Guide and a Backtrace of the code, with diagrams. Then ask questions or get quizzed until you know it like you wrote it.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📦</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #FBFAF7;
+    --panel: #FFFFFF;
+    --ink: #1F1B16;
+    --muted: #6B6257;
+    --rule: #E4DDD2;
+    --kraft: #C99A64;
+    --kraft-soft: #F1E4D2;
+    --accent: #8A5A2B;
+    --code: #F3EEE6;
+    --ok: #2F7A4E;
+    --warn: #A4471B;
+    --serif: "Instrument Serif", Georgia, serif;
+    --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --bg: #17140F;
+      --panel: #1F1A14;
+      --ink: #EDE6DA;
+      --muted: #A89D8E;
+      --rule: #332C23;
+      --kraft: #B6844F;
+      --kraft-soft: #2E251A;
+      --accent: #E0B07A;
+      --code: #241E17;
+      --ok: #7BCB9A;
+      --warn: #F0A27E;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 400 1rem/1.6 var(--sans);
+         padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px); }
+  .wrap { max-width: 50rem; margin: 0 auto; padding: 3.5rem 1.25rem 5rem; }
+  a { color: var(--accent); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+
+  /* Hero */
+  h1.hero { font: 400 clamp(2.6rem, 8vw, 4.4rem)/1 var(--serif); letter-spacing: -0.01em; margin: 0 0 1.1rem; }
+  .tape { position: relative; display: inline-block; padding: 0 .12em; font-style: italic; }
+  .tape::before { content: ""; position: absolute; inset: 18% -4% 8% -4%; background: var(--kraft); opacity: .55;
+                  transform: rotate(-1.6deg); z-index: -1; border-radius: 2px; }
+  .lede { font-size: 1.1rem; color: var(--muted); max-width: 38rem; margin: 0 0 2rem; }
+
+  form.unpack { display: grid; gap: .75rem; }
+  .row { display: flex; gap: .5rem; flex-wrap: wrap; }
+  input, textarea { font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--rule);
+                    border-radius: 8px; padding: .7rem .85rem; width: 100%; }
+  input#repo { flex: 1 1 18rem; font-family: var(--mono); font-size: .92rem; }
+  textarea { resize: vertical; }
+  button { font: 600 .95rem var(--sans); cursor: pointer; border: 1px solid var(--ink); background: var(--ink); color: var(--bg);
+           border-radius: 8px; padding: .7rem 1.15rem; white-space: nowrap; }
+  button.quiet { background: transparent; color: var(--ink); border-color: var(--rule); }
+  button:disabled { opacity: .5; cursor: progress; }
+  details.chat summary { cursor: pointer; color: var(--muted); font-size: .92rem; }
+  details.chat textarea { margin-top: .6rem; min-height: 7rem; font-size: .88rem; }
+  .hint { font-size: .85rem; color: var(--muted); margin: .2rem 0 0; }
+  .hint code { font: .8rem var(--mono); color: var(--ink); }
+
+  .status { margin-top: 1.4rem; min-height: 1.5rem; color: var(--muted); }
+  .status.error { color: var(--warn); }
+  .steps { list-style: none; padding: 0; margin: .5rem 0 0; }
+  .steps li { padding: .15rem 0; }
+  .steps li.done::before { content: "✓ "; color: var(--ok); }
+  .steps li.doing::before { content: "… "; }
+
+  /* Result */
+  #result { margin-top: 2.5rem; }
+  .result-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; }
+  .result-head h2 { font: 400 1.9rem/1.2 var(--serif); margin: 0; }
+  .meta { color: var(--muted); font-size: .9rem; }
+  nav.tabs { display: flex; gap: .25rem; margin: 1.25rem 0 0; border-bottom: 1px solid var(--rule); overflow-x: auto; }
+  nav.tabs button { background: none; color: var(--muted); border: 0; border-bottom: 2px solid transparent; border-radius: 0;
+                    padding: .65rem .9rem; font-weight: 600; }
+  nav.tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--kraft); }
+  .panel { padding-top: 1.5rem; }
+  .downloads { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: 1rem; }
+  .downloads button { padding: .5rem .85rem; font-size: .88rem; }
+
+  /* Rendered docs */
+  .doc h1 { font: 400 2rem/1.15 var(--serif); margin: 0 0 1rem; }
+  .doc h2 { font: 400 1.6rem/1.2 var(--serif); margin: 2.4rem 0 .6rem; padding-top: 1.2rem; border-top: 1px solid var(--rule); }
+  .doc h3 { font-size: 1.05rem; margin: 1.6rem 0 .4rem; }
+  .doc p, .doc li { max-width: 70ch; }
+  .doc code { font: .86em var(--mono); background: var(--code); padding: .1em .35em; border-radius: 4px; }
+  .doc a.ref code { color: var(--accent); }
+  .doc pre { background: var(--code); padding: 1rem; border-radius: 8px; overflow-x: auto; }
+  .doc pre code { background: none; padding: 0; }
+  .doc .mermaid { background: var(--code); border-radius: 10px; padding: 1rem; margin: 1.2rem 0; overflow-x: auto; text-align: center; }
+  .doc .mermaid svg { max-width: none; }
+  .diagram-tools { display: flex; gap: .4rem; justify-content: flex-end; margin: -.6rem 0 1rem; }
+  .diagram-tools button { font: 500 .8rem var(--sans); background: transparent; color: var(--muted); border: 1px solid var(--rule); border-radius: 6px; padding: .25rem .6rem; }
+  .doc strong { font-weight: 600; }
+  .doc table { border-collapse: collapse; display: block; overflow-x: auto; }
+  .doc th, .doc td { border: 1px solid var(--rule); padding: .4rem .6rem; text-align: left; }
+
+  /* Ask + quiz */
+  .thread { display: grid; gap: 1rem; margin-bottom: 1rem; }
+  .msg { padding: .9rem 1rem; border-radius: 10px; }
+  .msg.you { background: var(--kraft-soft); justify-self: end; max-width: 85%; }
+  .msg.ai { background: var(--panel); border: 1px solid var(--rule); }
+  .suggest { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: 1rem; }
+  .suggest button { font-weight: 500; font-size: .85rem; padding: .4rem .7rem; }
+  .quizq { font: 400 1.4rem/1.35 var(--serif); margin: 0 0 1rem; }
+
+  footer { margin-top: 4rem; padding-top: 1.25rem; border-top: 1px solid var(--rule); color: var(--muted); font-size: .9rem; }
+  footer code { font: .85rem var(--mono); color: var(--ink); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1 class="hero">Your code, <span class="tape">unpacked.</span></h1>
+  <p class="lede">You shipped it with AI. Now understand it like you wrote it. Paste a repo and get a Guide that maps the whole project and a Backtrace that reverse-engineers it from what you can click, with diagrams. Then ask questions or let it quiz you.</p>
+
+  <form class="unpack" id="form">
+    <div class="row">
+      <input id="repo" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="github.com/you/your-app" aria-label="GitHub repo link" required>
+      <button id="go" type="submit">Unpack it</button>
+    </div>
+    <details class="chat">
+      <summary>Add the chat you built it in, for the real "why" (optional)</summary>
+      <textarea id="chat" placeholder="Paste your conversation with the AI that wrote this code. Long chats that cover several projects are fine: only the parts about this repo are used."></textarea>
+      <p class="hint">Or upload a file: a saved chat (.txt, .md) or Claude's data export (conversations.json, from Settings → Privacy → Export data). <input id="chatFile" type="file" accept=".txt,.md,.json" style="width:auto;border:0;padding:.3rem 0;background:none"></p>
+    </details>
+    <p class="hint">Public repos only. Nothing is saved. Private code? Run <code>npx unpack-it</code> in your project folder with your own Anthropic key.</p>
+  </form>
+
+  <div class="status" id="status" role="status" aria-live="polite"></div>
+
+  <section id="result" hidden>
+    <div class="result-head">
+      <h2 id="projectTitle"></h2>
+      <span class="meta" id="meta"></span>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-tab="guide" aria-selected="true">Guide</button>
+      <button role="tab" data-tab="backtrace" aria-selected="false">Backtrace</button>
+      <button role="tab" data-tab="ask" aria-selected="false">Ask</button>
+      <button role="tab" data-tab="quiz" aria-selected="false">Quiz me</button>
+    </nav>
+
+    <div class="panel" id="panel-guide"><article class="doc" id="guide"></article></div>
+    <div class="panel" id="panel-backtrace" hidden><article class="doc" id="backtrace"></article></div>
+
+    <div class="panel" id="panel-ask" hidden>
+      <div class="suggest" id="suggest">
+        <button class="quiet" type="button">Why was this stack chosen?</button>
+        <button class="quiet" type="button">What happens when a request fails?</button>
+        <button class="quiet" type="button">What would I change to add a new feature?</button>
+        <button class="quiet" type="button">Which part is the most fragile?</button>
+      </div>
+      <div class="thread doc" id="thread"></div>
+      <form class="row" id="askForm">
+        <input id="question" type="text" placeholder="Ask anything about this code" aria-label="Your question">
+        <button type="submit" id="askBtn">Ask</button>
+      </form>
+    </div>
+
+    <div class="panel" id="panel-quiz" hidden>
+      <p class="quizq" id="quizQ">Ready? It'll ask the kind of questions a founder or interviewer would.</p>
+      <textarea id="quizA" rows="4" placeholder="Answer in your own words" hidden></textarea>
+      <div class="row" style="margin-top:.75rem">
+        <button type="button" id="quizStart">Start the quiz</button>
+        <button type="button" id="quizCheck" hidden>Check my answer</button>
+        <button type="button" id="quizNext" class="quiet" hidden>Next question</button>
+      </div>
+      <div class="doc msg ai" id="quizFeedback" style="margin-top:1rem" hidden></div>
+    </div>
+
+    <div class="downloads">
+      <button class="quiet" type="button" id="dlGuide">Download GUIDE.md</button>
+      <button class="quiet" type="button" id="dlBack">Download BACKTRACE.md</button>
+      <button class="quiet" type="button" id="dlHtml">Download both as a page</button>
+    </div>
+  </section>
+
+  <footer>
+    Prefer your laptop? <code>npx unpack-it</code> writes both docs into your project and lets you ask and quiz in the terminal.
+    Open source under MIT. <a href="https://github.com/HarshikaSantoshi/unpacked">Code on GitHub</a>.
+  </footer>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const state = { owner: "", repo: "", branch: "", projectName: "", bundle: "", chat: "", guide: "", backtrace: "", history: [], asked: [], currentQ: "" };
+const dark = matchMedia("(prefers-color-scheme: dark)").matches;
+mermaid.initialize({ startOnLoad: false, theme: dark ? "dark" : "neutral", securityLevel: "strict", sequence: { useMaxWidth: false, width: 120, actorMargin: 28, boxMargin: 6, messageMargin: 28, diagramMarginX: 8, diagramMarginY: 8, messageFontSize: 14, actorFontSize: 14 }, flowchart: { useMaxWidth: true, htmlLabels: false } });
+function cleanMermaid(src){
+  var isSeq = /^\s*sequenceDiagram/.test(src);
+  return src.split("\n").map(function(line){
+    var m = isSeq && line.match(/^(\s*[^:]*?(?:->>|-->>|->|-->|-x|--x|-\)|--\))[^:]*:)(.*)$/);
+    if (m) return m[1] + " " + m[2].replace(/[;#{}"'<>]|--/g, " ").replace(/\s+/g, " ").trim();
+    return line.replace(/\[([^\]]*)\]/g, function(_, t){ return "[" + t.replace(/["'();:#&<>{}]/g, " ").replace(/\s+/g, " ").trim() + "]"; });
+  }).join("\n");
+}
+function diagramName(holder, n){
+  var el = holder, h = null;
+  while (el && !h) { el = el.previousElementSibling; if (el && /^H[1-3]$/.test(el.tagName)) h = el; }
+  var base = (h ? h.textContent : "diagram").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 50);
+  return (base || "diagram") + "-" + n;
+}
+function saveBlob(blob, name){
+  var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+}
+function addDiagramDownloads(holder, n){
+  var svg = holder.querySelector("svg"); if (!svg) return;
+  var name = diagramName(holder, n);
+  var bar = document.createElement("div"); bar.className = "diagram-tools";
+  function btn(label, fn){ var b = document.createElement("button"); b.type = "button"; b.textContent = label; b.onclick = fn; bar.appendChild(b); }
+  function svgText(){
+    var clone = svg.cloneNode(true);
+    clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+    var bg = getComputedStyle(holder).backgroundColor || "#ffffff";
+    clone.style.backgroundColor = bg;
+    return new XMLSerializer().serializeToString(clone);
+  }
+  btn("Download SVG", function(){ saveBlob(new Blob([svgText()], { type: "image/svg+xml" }), name + ".svg"); });
+  btn("Download PNG", function(){
+    var box = svg.getBoundingClientRect(), scale = 2;
+    var img = new Image();
+    img.onload = function(){
+      var c = document.createElement("canvas");
+      c.width = Math.ceil(box.width * scale); c.height = Math.ceil(box.height * scale);
+      var ctx = c.getContext("2d");
+      ctx.fillStyle = getComputedStyle(holder).backgroundColor || "#ffffff"; ctx.fillRect(0, 0, c.width, c.height);
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      c.toBlob(function(b){ if (b) saveBlob(b, name + ".png"); }, "image/png");
+    };
+    img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgText());
+  });
+  holder.after(bar);
+}
+async function drawDiagrams(root){
+  var blocks = root.querySelectorAll("pre code.language-mermaid");
+  for (var i = 0; i < blocks.length; i++) {
+    var code = blocks[i], src = code.textContent, holder = document.createElement("div");
+    holder.className = "mermaid-wrap";
+    code.parentElement.replaceWith(holder);
+    var attempts = [src, cleanMermaid(src)], done = false;
+    for (var a = 0; a < attempts.length && !done; a++) {
+      var id = "m" + Math.random().toString(36).slice(2);
+      try {
+        await mermaid.parse(attempts[a]);
+        var out = await mermaid.render(id, attempts[a]);
+        // Mermaid sometimes returns its "Syntax error" bomb picture instead of throwing.
+        if (/aria-roledescription="error"/.test(out.svg)) throw new Error("mermaid error");
+        holder.innerHTML = out.svg; holder.classList.add("mermaid"); done = true;
+        addDiagramDownloads(holder, i + 1);
+      } catch (e) {
+        ["d" + id, id].forEach(function(x){ var n = document.getElementById(x); if (n && !holder.contains(n)) n.remove(); });
+      }
+    }
+    if (!done) { var pre = document.createElement("pre"); pre.textContent = src; holder.replaceWith(pre); }
+  }
+}
+function setStatus(html, isError = false) { $("status").innerHTML = html; $("status").classList.toggle("error", isError); }
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+async function post(url, body) {
+  const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const data = await res.json().catch(() => ({ error: `The server returned ${res.status}.` }));
+  if (!res.ok) throw new Error(data.error || `Request failed (${res.status}).`);
+  return data;
+}
+
+// Render Markdown, turn file:line references into GitHub links, draw Mermaid diagrams.
+async function render(el, md) {
+  el.innerHTML = DOMPurify.sanitize(marked.parse(md || ""));
+  if (state.owner) {
+    el.querySelectorAll("code").forEach((c) => {
+      if (c.closest("pre") || c.closest("a")) return;
+      const m = c.textContent.trim().match(/^([\w.@\/\-\[\]]+\.\w+)(?::(\d+)(?:-(\d+))?)?$/);
+      if (!m || !m[2]) return;
+      const a = document.createElement("a");
+      a.className = "ref"; a.target = "_blank"; a.rel = "noopener";
+      a.href = `https://github.com/${state.owner}/${state.repo}/blob/${encodeURIComponent(state.branch)}/${m[1].split("/").map(encodeURIComponent).join("/")}#L${m[2]}${m[3] ? "-L" + m[3] : ""}`;
+      c.replaceWith(a); a.appendChild(c);
+    });
+  }
+  await drawDiagrams(el);
+}
+
+function showTab(tab) {
+  document.querySelectorAll("nav.tabs button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === tab)));
+  ["guide", "backtrace", "ask", "quiz"].forEach((t) => ($("panel-" + t).hidden = t !== tab));
+}
+document.querySelectorAll("nav.tabs button").forEach((b) => b.addEventListener("click", () => showTab(b.dataset.tab)));
+
+function steps(list) {
+  return `<ul class="steps">${list.map(([label, s]) => `<li class="${s}">${esc(label)}</li>`).join("")}</ul>`;
+}
+
+$("form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const repo = $("repo").value.trim();
+  if (!repo) return;
+  $("go").disabled = true;
+  $("result").hidden = true;
+  let rawChat = $("chat").value.trim();
+  const file = $("chatFile").files[0];
+  if (file) {
+    if (file.size > 4_000_000) { setStatus("That chat file is over 4 MB. Use npx unpack-it --chat with the file instead.", true); $("go").disabled = false; return; }
+    rawChat = await file.text();
+  }
+  const progress = { read: "doing", guide: "", back: "" };
+  const draw = (extra = "") => setStatus(steps([
+    ["Reading the repo", progress.read],
+    ["Writing the Guide", progress.guide],
+    ["Writing the Backtrace", progress.back],
+  ]) + extra);
+  draw();
+  try {
+    const f = await post("/api/fetch", { repo, chat: rawChat });
+    Object.assign(state, { owner: f.owner, repo: f.repo, branch: f.branch, projectName: f.projectName, bundle: f.bundle, chat: f.chat || "", history: [], asked: [] });
+    progress.read = "done"; progress.guide = "doing"; progress.back = "doing";
+    draw(`<p class="hint">Read ${f.included} files. Writing both docs takes 1 to 3 minutes.</p>`);
+
+    const base = { bundle: state.bundle, chat: state.chat, projectName: state.projectName };
+    const [g, b] = await Promise.all([
+      post("/api/doc", { ...base, kind: "guide" }).then((r) => { progress.guide = "done"; draw(); return r; }),
+      post("/api/doc", { ...base, kind: "backtrace" }).then((r) => { progress.back = "done"; draw(); return r; }),
+    ]);
+    state.guide = g.markdown; state.backtrace = b.markdown;
+
+    $("projectTitle").textContent = `${state.projectName}, unpacked`;
+    const sources = [f.hasDecisionLog && "decision log", state.chat && "build chat", "commits"].filter(Boolean);
+    $("meta").textContent = `${f.included} files · reasons from ${sources.join(", ")} and code`;
+    await render($("guide"), state.guide);
+    await render($("backtrace"), state.backtrace);
+    $("thread").innerHTML = "";
+    resetQuiz();
+    showTab("guide");
+    $("result").hidden = false;
+    setStatus("");
+    $("result").scrollIntoView({ behavior: "smooth", block: "start" });
+  } catch (err) {
+    setStatus(esc(err.message), true);
+  } finally {
+    $("go").disabled = false;
+  }
+});
+
+// ---------- Ask ----------
+function ctx() {
+  return { bundle: state.bundle, guide: state.guide, backtrace: state.backtrace, chat: state.chat, projectName: state.projectName };
+}
+async function addMsg(who, md) {
+  const div = document.createElement("div");
+  div.className = `msg ${who}`;
+  $("thread").appendChild(div);
+  if (who === "you") div.textContent = md; else await render(div, md);
+  div.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  return div;
+}
+async function askQuestion(q) {
+  if (!q) return;
+  $("askBtn").disabled = true;
+  await addMsg("you", q);
+  const thinking = await addMsg("ai", "_Thinking…_");
+  try {
+    const r = await post("/api/ask", { ...ctx(), question: q, history: state.history });
+    await render(thinking, r.text);
+    state.history.push({ role: "user", content: q }, { role: "assistant", content: r.text });
+  } catch (err) {
+    thinking.textContent = err.message;
+  } finally {
+    $("askBtn").disabled = false;
+  }
+}
+$("askForm").addEventListener("submit", (e) => { e.preventDefault(); const q = $("question").value.trim(); $("question").value = ""; askQuestion(q); });
+$("suggest").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => askQuestion(b.textContent)));
+
+// ---------- Quiz ----------
+function resetQuiz() {
+  state.asked = []; state.currentQ = "";
+  $("quizQ").textContent = "Ready? It'll ask the kind of questions a founder or interviewer would.";
+  $("quizA").hidden = true; $("quizA").value = "";
+  $("quizStart").hidden = false; $("quizCheck").hidden = true; $("quizNext").hidden = true; $("quizFeedback").hidden = true;
+}
+async function nextQuestion() {
+  $("quizStart").disabled = true; $("quizNext").disabled = true;
+  $("quizQ").textContent = "Thinking of a good one…";
+  $("quizFeedback").hidden = true; $("quizA").value = "";
+  try {
+    const r = await post("/api/ask", { ...ctx(), mode: "quiz-question", asked: state.asked });
+    state.currentQ = r.text; state.asked.push(r.text);
+    $("quizQ").textContent = r.text;
+    $("quizA").hidden = false; $("quizA").focus();
+    $("quizStart").hidden = true; $("quizCheck").hidden = false; $("quizNext").hidden = true;
+  } catch (err) {
+    $("quizQ").textContent = err.message;
+  } finally {
+    $("quizStart").disabled = false; $("quizNext").disabled = false;
+  }
+}
+$("quizStart").addEventListener("click", nextQuestion);
+$("quizNext").addEventListener("click", nextQuestion);
+$("quizCheck").addEventListener("click", async () => {
+  $("quizCheck").disabled = true;
+  try {
+    const r = await post("/api/ask", { ...ctx(), mode: "quiz-check", question: state.currentQ, answer: $("quizA").value });
+    $("quizFeedback").hidden = false;
+    await render($("quizFeedback"), r.text);
+    $("quizCheck").hidden = true; $("quizNext").hidden = false;
+  } catch (err) {
+    $("quizFeedback").hidden = false; $("quizFeedback").textContent = err.message;
+  } finally {
+    $("quizCheck").disabled = false;
+  }
+});
+
+// ---------- Downloads ----------
+function download(name, content, type) {
+  const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([content], { type })), download: name });
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+$("dlGuide").addEventListener("click", () => download("GUIDE.md", state.guide, "text/markdown"));
+$("dlBack").addEventListener("click", () => download("BACKTRACE.md", state.backtrace, "text/markdown"));
+$("dlHtml").addEventListener("click", () => {
+  const drawSrc = [cleanMermaid, diagramName, saveBlob, addDiagramDownloads, drawDiagrams].map((f) => f.toString()).join("\n");
+  const payload = JSON.stringify({ guide: state.guide, backtrace: state.backtrace }).replace(/</g, "\\u003c");
+  const page = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(state.projectName)}, unpacked</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"><\/script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"><\/script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"><\/script>
+<style>:root{color-scheme:light;--bg:#FBFAF7;--ink:#1F1B16;--muted:#6B6257;--rule:#E4DDD2;--accent:#A8733F;--code:#F3EEE6}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#17140F;--ink:#EDE6DA;--muted:#A89D8E;--rule:#332C23;--accent:#D9A867;--code:#221D17}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,sans-serif}main{max-width:52rem;margin:0 auto;padding:2.5rem 1.25rem 4rem}
+nav{display:flex;border-bottom:1px solid var(--rule);margin-bottom:2rem}nav button{font:600 1rem system-ui;background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);padding:.6rem .2rem;margin-right:1.2rem;cursor:pointer}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--accent)}h2{margin-top:2.2rem;padding-top:1rem;border-top:1px solid var(--rule)}
+code{font:.88em ui-monospace,Menlo,monospace;background:var(--code);padding:.1em .3em;border-radius:4px}pre{background:var(--code);padding:1rem;border-radius:8px;overflow-x:auto}pre code{background:none}
+.mermaid{background:var(--code);padding:1rem;border-radius:8px;margin:1rem 0;overflow-x:auto;text-align:center}.mermaid svg{max-width:none}.diagram-tools{display:flex;gap:.4rem;justify-content:flex-end;margin:-.6rem 0 1rem}.diagram-tools button{font:500 .8rem system-ui;background:transparent;color:var(--muted);border:1px solid var(--rule);border-radius:6px;padding:.25rem .6rem;cursor:pointer}</style></head>
+<body><main><nav><button data-tab="guide" aria-selected="true">Guide</button><button data-tab="backtrace" aria-selected="false">Backtrace</button></nav><article id="doc"></article></main>
+<script>const docs=${payload};mermaid.initialize({startOnLoad:false,theme:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"neutral",securityLevel:"strict",flowchart:{htmlLabels:false},sequence:{useMaxWidth:false,width:120,actorMargin:28,boxMargin:6,messageMargin:28,diagramMarginX:8,diagramMarginY:8,messageFontSize:14,actorFontSize:14}});${drawSrc}
+async function show(t){document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===t));const el=document.getElementById("doc");el.innerHTML=DOMPurify.sanitize(marked.parse(docs[t]||""));
+await drawDiagrams(el)}
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>show(b.dataset.tab)));show("guide");<\/script></body></html>`;
+  download(`${state.projectName}-unpacked.html`, page, "text/html");
+});
+</script>
+</body>
+</html>

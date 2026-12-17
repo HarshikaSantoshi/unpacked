@@ -1,0 +1,8 @@
+{
+  "name": "unpacked",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Understand the code AI wrote for you: a Guide, a Backtrace, and questions.",
+  "engines": { "node": ">=18" }
+}
