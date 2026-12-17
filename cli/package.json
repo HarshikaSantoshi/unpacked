@@ -1,6 +1,6 @@
 {
   "name": "unpacked-cli",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Understand the code AI wrote for you. Writes a Guide and a Backtrace of your project, then answers questions and quizzes you.",
   "type": "module",
   "bin": {
